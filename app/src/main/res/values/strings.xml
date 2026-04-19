@@ -8,7 +8,9 @@
     <!-- FeedScreen -->
     <string name="feed_screen_title">Feed</string>
     <string name="cd_filter">Filter reports</string>
-    <string name="feed_empty">No reports yet. Be the first to report trash!</string>
+    <string name="feed_empty">No reports nearby</string>
+    <string name="feed_empty_title">No reports nearby</string>
+    <string name="feed_empty_subtitle">Be the first to spot and report trash in your area!</string>
     <string name="distance_km">%.1f km away</string>
     <string name="points_badge">+%d pts</string>
     <string name="status_cleaned">Cleaned</string>
@@ -35,4 +37,5 @@
     <!-- Bottom navigation -->
     <string name="nav_map">Map</string>
     <string name="nav_feed">Feed</string>
+    <string name="nav_profile">Profile</string>
 </resources>
