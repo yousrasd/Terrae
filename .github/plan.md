@@ -43,6 +43,7 @@
 - `TrashReport`: id, userId, lat, lng, imageUrl, description, severity (LOW/MEDIUM/HIGH), points, status (OPEN/CLEANED), createdAt
 
 **S2: Domain interfaces** *(depends on S1)*
+**Status: ✅ DONE**
 - `domain/repository/ITrashRepository.kt` — `submitReport`, `getFeed`, `markCleaned`
 - `domain/repository/IUserRepository.kt` — `getProfile`, `addPoints`, `checkAndAwardBadges`
 - `domain/agent/IScanAgent.kt` — `scan(bitmap): ScanResult`
