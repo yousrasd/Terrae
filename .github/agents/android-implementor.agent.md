@@ -62,7 +62,7 @@ You are invoked directly for one story. Follow all steps including QA handoff:
     - Hand off to the `maestro-qa` agent to write end-to-end Maestro flows for this story
 
 ### Parallel/worktree mode (invoked as a subagent alongside other stories)
-You are given a specific worktree path and branch. You cannot spawn other agents — the orchestrator handles QA and merging after you finish. Your job ends at the commit:
+You are given a specific worktree path and branch. You cannot spawn other agents — the orchestrator handles QA and merging after you finish. Your job ends **before** committing — the orchestrator shows the user the diff and commits only after the user confirms:
 
 1. Read the story definition from `.github/plan.md` (in the worktree path)
 2. Check `copilot-instructions.md` for relevant constraints
@@ -73,8 +73,8 @@ You are given a specific worktree path and branch. You cannot spawn other agents
 7. Write unit tests immediately after
 8. Run `./gradlew test` from the worktree path — fix failures
 9. Run `./gradlew assembleDebug` from the worktree path — fix errors
-10. Commit all changes: `git add -A && git commit -m "feat(sN): description"`
-11. Return a structured summary to the orchestrator (files changed, test results, build status). Do NOT ask about QA or merging — the orchestrator handles that.
+10. **DO NOT commit.** Leave all changes staged/unstaged in the worktree.
+11. Return a structured summary to the orchestrator: files created/changed, test results, build status, and the exact commit message to use. The orchestrator will show the user the diff, get confirmation, then commit.
 
 ## Constraints
 - DO NOT use manual injection — always use Hilt (`@Inject`, `@Binds`, `@HiltViewModel`)
@@ -82,6 +82,7 @@ You are given a specific worktree path and branch. You cannot spawn other agents
 - DO NOT call Firebase directly from a use case or ViewModel
 - DO NOT skip tests — every use case and every ViewModel method needs at least one test
 - DO NOT over-engineer — implement only what the story requires
+- DO NOT hardcode user-visible strings anywhere — UI strings go in `strings.xml`; ViewModel error states must emit `@StringRes Int` (resource ID), never a `String`; Composables resolve them via `stringResource()`
 - Keep things simple always
 - Dont duplicate logic/code patterns — if you find yourself writing similar code, consider abstracting it into a helper function or base class
 
