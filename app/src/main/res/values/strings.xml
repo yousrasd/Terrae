@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">Terrae</string>
 
+    <!-- Error messages -->
+    <string name="error_mark_cleaned_failed">Failed to mark as cleaned</string>
+    <string name="error_unknown">Unknown error</string>
+
     <!-- Badge display names (for UI only — Firestore keys are in Badges constants) -->
     <string name="badge_first_report">First Report</string>
     <string name="badge_first_clean">First Clean</string>
