@@ -92,15 +92,18 @@
 ### Phase 3 — Use Cases *(depends on S2, S3, S4, all parallel)*
 
 **S7a: SubmitReportUseCase** *(depends on S2, S3, S4)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/domain/usecase/SubmitReportUseCase.kt`
 - `execute(bitmap, lat, lng)`: call `ScanAgent` → upload photo via `TrashRepository` → save report → call `UserRepository.addPoints` + `checkAndAwardBadges`
 - Returns `ScanResult` mid-flow so UI can show preview before final submit
 
 **S7b: MarkCleanedUseCase** *(depends on S3, S4)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/domain/usecase/MarkCleanedUseCase.kt`
 - `execute(reportId)`: call `TrashRepository.markCleaned` → `UserRepository.addPoints` + `checkAndAwardBadges`
 
 **S7c: GetFeedUseCase** *(depends on S3)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/domain/usecase/GetFeedUseCase.kt`
 - `execute(): Flow<List<TrashReport>>` — delegates to `TrashRepository.getFeed()`
 
