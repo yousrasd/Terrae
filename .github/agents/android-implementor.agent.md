@@ -37,6 +37,7 @@ Implement one story at a time. Write the code, then write the tests. Never leave
 - When the story is fully done and the user confirms, merge into main with: `git checkout main && git merge --no-ff feat/sN-short-name -m "feat(sN): short-name"` then delete the branch: `git branch -d feat/sN-short-name`
 - Never commit directly to `main` while implementing a story
 - Use worktrees (`git worktree add`) only when two stories need to run in parallel
+- **Known conflict: `di/AppModule.kt`** — when multiple parallel stories each create this file, a merge conflict is expected. The orchestrator resolves it by combining all `@Binds`/`@Provides` entries. Do NOT skip creating `AppModule.kt` in your worktree — write only your story's bindings and let the orchestrator merge them.
 
 ## Execution modes
 

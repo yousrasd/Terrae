@@ -50,11 +50,13 @@
 - Use cases depend only on these — never import from `data/` directly
 
 **S3: ScanAgent** *(depends on S2, parallel with S4 and S5)*
+**Status: ✅ DONE**
 - `data/agent/ScanAgent.kt` implements `IScanAgent`
 - OkHttp POST to Gemini 2.0 Flash generateContent endpoint
 - Sends image as base64 `inlineData` + text prompt → returns `ScanResult`
 
 **S4: TrashRepository** *(depends on S2, parallel with S3 and S5)*
+**Status: ✅ DONE**
 - `data/repository/TrashRepository.kt` implements `ITrashRepository`
 - Anonymous auth sign-in on first launch (`currentUser ?: signInAnonymously()`)
 - `submitReport` → upload to Firebase Storage → write Firestore doc
@@ -62,6 +64,7 @@
 - `markCleaned(reportId)` — update status field
 
 **S5: UserRepository** *(depends on S2, parallel with S3 and S4)*
+**Status: ✅ DONE**
 - `data/repository/UserRepository.kt` implements `IUserRepository`
 - `getProfile(userId): Flow<UserProfile>`
 - `addPoints(userId, points)`
