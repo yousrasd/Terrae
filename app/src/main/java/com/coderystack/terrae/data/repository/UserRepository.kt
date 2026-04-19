@@ -1,5 +1,6 @@
 package com.coderystack.terrae.data.repository
 
+import com.coderystack.terrae.data.model.Badges
 import com.coderystack.terrae.data.model.UserProfile
 import com.coderystack.terrae.domain.repository.IUserRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -88,10 +89,10 @@ class UserRepository @Inject constructor(
 
     internal fun computeNewBadges(profile: UserProfile): List<String> {
         val earned = mutableListOf<String>()
-        if (profile.reportCount >= 1 && "First Report" !in profile.badges) earned += "First Report"
-        if (profile.cleanCount >= 1 && "First Clean" !in profile.badges) earned += "First Clean"
-        if (profile.cleanCount >= 5 && "Earth Warden" !in profile.badges) earned += "Earth Warden"
-        if (profile.cleanCount >= 10 && "Green Guardian" !in profile.badges) earned += "Green Guardian"
+        if (profile.reportCount >= 1 && Badges.FIRST_REPORT !in profile.badges) earned += Badges.FIRST_REPORT
+        if (profile.cleanCount >= 1 && Badges.FIRST_CLEAN !in profile.badges) earned += Badges.FIRST_CLEAN
+        if (profile.cleanCount >= 5 && Badges.EARTH_WARDEN !in profile.badges) earned += Badges.EARTH_WARDEN
+        if (profile.cleanCount >= 10 && Badges.GREEN_GUARDIAN !in profile.badges) earned += Badges.GREEN_GUARDIAN
         return earned
     }
 }

@@ -1,36 +1,37 @@
 package com.coderystack.terrae.data.repository
 
+import com.coderystack.terrae.data.model.Badges
 import com.coderystack.terrae.data.model.UserProfile
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.whenever
 
 class UserRepositoryTest {
 
-    private val auth: FirebaseAuth = mock()
-    private val firestore: FirebaseFirestore = mock()
+    private val auth: FirebaseAuth = mockk()
+    private val firestore: FirebaseFirestore = mockk()
     private val repository = UserRepository(auth, firestore)
 
     // --- getCurrentUserId ---
 
     @Test
     fun `getCurrentUserId returns uid when user is signed in`() {
-        val user: FirebaseUser = mock()
-        whenever(user.uid).thenReturn("test-uid")
-        whenever(auth.currentUser).thenReturn(user)
+        val user: FirebaseUser = mockk()
+        every { user.uid } returns "test-uid"
+        every { auth.currentUser } returns user
 
         assertEquals("test-uid", repository.getCurrentUserId())
     }
 
     @Test
     fun `getCurrentUserId returns empty string when no user`() {
-        whenever(auth.currentUser).thenReturn(null)
+        every { auth.currentUser } returns null
 
         assertEquals("", repository.getCurrentUserId())
     }
@@ -41,42 +42,42 @@ class UserRepositoryTest {
     fun `computeNewBadges awards First Report when reportCount is 1`() {
         val profile = UserProfile(userId = "u1", reportCount = 1)
         val badges = repository.computeNewBadges(profile)
-        assertTrue(badges.contains("First Report"))
+        assertTrue(badges.contains(Badges.FIRST_REPORT))
     }
 
     @Test
     fun `computeNewBadges does not re-award First Report if already earned`() {
-        val profile = UserProfile(userId = "u1", reportCount = 1, badges = listOf("First Report"))
+        val profile = UserProfile(userId = "u1", reportCount = 1, badges = listOf(Badges.FIRST_REPORT))
         val badges = repository.computeNewBadges(profile)
-        assertFalse("First Report" in badges)
+        assertFalse(Badges.FIRST_REPORT in badges)
     }
 
     @Test
     fun `computeNewBadges awards First Clean when cleanCount is 1`() {
         val profile = UserProfile(userId = "u1", cleanCount = 1)
         val badges = repository.computeNewBadges(profile)
-        assertTrue(badges.contains("First Clean"))
+        assertTrue(badges.contains(Badges.FIRST_CLEAN))
     }
 
     @Test
     fun `computeNewBadges does not award First Clean when cleanCount is 0`() {
         val profile = UserProfile(userId = "u1", cleanCount = 0)
         val badges = repository.computeNewBadges(profile)
-        assertFalse("First Clean" in badges)
+        assertFalse(Badges.FIRST_CLEAN in badges)
     }
 
     @Test
     fun `computeNewBadges awards Earth Warden when cleanCount is 5`() {
-        val profile = UserProfile(userId = "u1", cleanCount = 5, badges = listOf("First Clean"))
+        val profile = UserProfile(userId = "u1", cleanCount = 5, badges = listOf(Badges.FIRST_CLEAN))
         val badges = repository.computeNewBadges(profile)
-        assertTrue(badges.contains("Earth Warden"))
+        assertTrue(badges.contains(Badges.EARTH_WARDEN))
     }
 
     @Test
     fun `computeNewBadges does not award Earth Warden when cleanCount is 4`() {
-        val profile = UserProfile(userId = "u1", cleanCount = 4, badges = listOf("First Clean"))
+        val profile = UserProfile(userId = "u1", cleanCount = 4, badges = listOf(Badges.FIRST_CLEAN))
         val badges = repository.computeNewBadges(profile)
-        assertFalse("Earth Warden" in badges)
+        assertFalse(Badges.EARTH_WARDEN in badges)
     }
 
     @Test
@@ -84,10 +85,10 @@ class UserRepositoryTest {
         val profile = UserProfile(
             userId = "u1",
             cleanCount = 10,
-            badges = listOf("First Clean", "Earth Warden")
+            badges = listOf(Badges.FIRST_CLEAN, Badges.EARTH_WARDEN)
         )
         val badges = repository.computeNewBadges(profile)
-        assertTrue(badges.contains("Green Guardian"))
+        assertTrue(badges.contains(Badges.GREEN_GUARDIAN))
     }
 
     @Test
@@ -95,10 +96,10 @@ class UserRepositoryTest {
         val profile = UserProfile(
             userId = "u1",
             cleanCount = 9,
-            badges = listOf("First Clean", "Earth Warden")
+            badges = listOf(Badges.FIRST_CLEAN, Badges.EARTH_WARDEN)
         )
         val badges = repository.computeNewBadges(profile)
-        assertFalse("Green Guardian" in badges)
+        assertFalse(Badges.GREEN_GUARDIAN in badges)
     }
 
     @Test
@@ -107,7 +108,7 @@ class UserRepositoryTest {
         val badges = repository.computeNewBadges(profile)
         assertTrue(
             badges.containsAll(
-                listOf("First Report", "First Clean", "Earth Warden", "Green Guardian")
+                listOf(Badges.FIRST_REPORT, Badges.FIRST_CLEAN, Badges.EARTH_WARDEN, Badges.GREEN_GUARDIAN)
             )
         )
     }

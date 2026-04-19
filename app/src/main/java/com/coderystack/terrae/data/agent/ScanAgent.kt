@@ -65,7 +65,8 @@ class ScanAgent @Inject constructor(
         """{"contents":[{"parts":[{"inline_data":{"mime_type":"image/jpeg","data":"$base64Image"}},{"text":"Analyze this image for trash/litter. Respond with JSON only: {\"severity\": \"LOW|MEDIUM|HIGH\", \"description\": \"...\", \"confidence\": 0.0-1.0}. severity LOW = minor litter, MEDIUM = moderate trash pile, HIGH = large illegal dump."}]}]}"""
 
     companion object {
-        val FALLBACK = ScanResult(Severity.MEDIUM, "Unable to analyze image", 0.5f)
+        private const val FALLBACK_DESCRIPTION = "Unable to analyze image"
+        val FALLBACK = ScanResult(Severity.MEDIUM, FALLBACK_DESCRIPTION, 0.5f)
 
         internal fun parseResponse(responseBody: String): ScanResult = try {
             val root = JSONObject(responseBody)

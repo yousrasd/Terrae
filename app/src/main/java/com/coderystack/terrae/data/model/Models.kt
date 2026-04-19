@@ -42,3 +42,11 @@ object CleanPoints {
     const val MEDIUM = 25
     const val HIGH = 50
 }
+
+/** Badge name constants — also used as Firestore identifier values; do not change. */
+object Badges {
+    const val FIRST_REPORT = "First Report"
+    const val FIRST_CLEAN = "First Clean"
+    const val EARTH_WARDEN = "Earth Warden"
+    const val GREEN_GUARDIAN = "Green Guardian"
+}

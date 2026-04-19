@@ -77,5 +77,10 @@ Hilt for DI: `@HiltAndroidApp` on `TerraApp`, `@AndroidEntryPoint` on `MainActiv
 - `MAPS_API_KEY` → `AndroidManifest.xml` meta-data
 - Firebase config is in `app/google-services.json`
 
+## String resources
+- **All user-visible strings in UI layer (Composables) must be defined in `app/src/main/res/values/strings.xml`** and referenced via `stringResource(R.string.key)` — never hardcode text in Composables
+- Data-layer constants that also serve as Firestore identifiers (e.g. badge names) must be defined as Kotlin `const val` in a constants object (e.g. `Badges` in `Models.kt`), not in `strings.xml`
+- Error/fallback messages in the data layer that never reach the UI directly should also be Kotlin constants, not string resources
+
 ## Plan
 See `.github/plan.md` for full story breakdown.
