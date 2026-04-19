@@ -68,6 +68,7 @@ dependencies {
     // Maps
     implementation(libs.maps.compose)
     implementation(libs.play.services.maps)
+    implementation(libs.play.services.location)
 
     // Firebase BOM + services
     implementation(platform(libs.firebase.bom))
