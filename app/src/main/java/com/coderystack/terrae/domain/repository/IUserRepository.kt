@@ -8,4 +8,6 @@ interface IUserRepository {
     suspend fun addPoints(userId: String, points: Int)
     suspend fun checkAndAwardBadges(userId: String)
     fun getCurrentUserId(): String
+    suspend fun incrementReportCount(userId: String)
+    suspend fun incrementCleanCount(userId: String)
 }
