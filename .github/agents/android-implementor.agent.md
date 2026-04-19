@@ -38,7 +38,11 @@ Implement one story at a time. Write the code, then write the tests. Never leave
 - Never commit directly to `main` while implementing a story
 - Use worktrees (`git worktree add`) only when two stories need to run in parallel
 
-## Approach
+## Execution modes
+
+### Sequential mode (single story, interactive)
+You are invoked directly for one story. Follow all steps including QA handoff:
+
 1. Read the story definition from `.github/plan.md`
 2. Check `copilot-instructions.md` for relevant model, color, or architecture constraints
 3. Create the feature branch (see Git branching workflow above)
@@ -46,19 +50,30 @@ Implement one story at a time. Write the code, then write the tests. Never leave
 5. Search existing files to understand what's already been built before creating new files
 6. Implement the production code
 7. Write unit tests immediately after — do not defer testing
-8. Run `./gradlew test` — if any tests fail, fix the code or the test until all pass
-9. Run `./gradlew assembleDebug` — if the build fails due to a compilation error, fix it
-10. Present a structured summary to the user:
-    - Files created/modified
-    - Tests written and their status
-    - Build status
-    - Anything notable or worth reviewing
-11. Ask the user explicitly: "Ready to hand off to QA, or would you like to change anything first?"
+8. Run `./gradlew test` — fix failures before continuing
+9. Run `./gradlew assembleDebug` — fix errors before continuing
+10. Present a structured summary to the user (files changed, test results, build status)
+11. Ask the user: "Ready to hand off to QA, or would you like to change anything first?"
 12. Only after the user confirms:
     - Merge the feature branch into main (see Git branching workflow)
-    - Mark the story done in `.github/plan.md` by appending `**Status: ✅ DONE**` on a new line directly under the story heading — e.g. under `**S1: Models**` add `**Status: ✅ DONE**`
+    - Mark the story done in `.github/plan.md` by appending `**Status: ✅ DONE**` on a new line directly under the story heading
     - Commit the plan update: `git add .github/plan.md && git commit -m "chore: mark SN done in plan"`
     - Hand off to the `maestro-qa` agent to write end-to-end Maestro flows for this story
+
+### Parallel/worktree mode (invoked as a subagent alongside other stories)
+You are given a specific worktree path and branch. You cannot spawn other agents — the orchestrator handles QA and merging after you finish. Your job ends at the commit:
+
+1. Read the story definition from `.github/plan.md` (in the worktree path)
+2. Check `copilot-instructions.md` for relevant constraints
+3. The feature branch already exists — do NOT create it. Work in the given worktree path.
+4. For any UI screen story, fetch the Figma mockup (file key: `xdwR8HXSV9WR4ymhUjOFvz`) for layout reference
+5. Search existing files to understand what's already been built
+6. Implement the production code
+7. Write unit tests immediately after
+8. Run `./gradlew test` from the worktree path — fix failures
+9. Run `./gradlew assembleDebug` from the worktree path — fix errors
+10. Commit all changes: `git add -A && git commit -m "feat(sN): description"`
+11. Return a structured summary to the orchestrator (files changed, test results, build status). Do NOT ask about QA or merging — the orchestrator handles that.
 
 ## Constraints
 - DO NOT use manual injection — always use Hilt (`@Inject`, `@Binds`, `@HiltViewModel`)
