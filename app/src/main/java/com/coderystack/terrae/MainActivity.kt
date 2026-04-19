@@ -18,10 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,9 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.coderystack.terrae.ui.screens.FeedScreen
 import com.coderystack.terrae.ui.screens.MapScreen
 import com.coderystack.terrae.ui.theme.TerraPrimary
@@ -83,9 +80,9 @@ private fun TerraBottomNav(
     onTabSelected: (Int) -> Unit
 ) {
     val items = listOf(
-        NavItem(Icons.Default.Map, R.string.nav_map),
+        NavItem(Icons.Outlined.Map, R.string.nav_map),
         NavItem(Icons.AutoMirrored.Filled.List, R.string.nav_feed),
-        NavItem(Icons.Default.Person, R.string.nav_profile),
+        NavItem(Icons.Outlined.Person, R.string.nav_profile),
     )
     Row(
         modifier = Modifier
@@ -110,25 +107,12 @@ private fun TerraBottomNav(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
+                Icon(
                         imageVector = item.icon,
                         contentDescription = label,
                         tint = if (isSelected) Color.White else Color(0xFF9CA3AF),
                         modifier = Modifier.size(22.dp)
                     )
-                    if (isSelected) {
-                        Text(
-                            text = label,
-                            color = Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
             }
         }
     }
