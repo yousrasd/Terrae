@@ -1,0 +1,31 @@
+# Validates navigation to Profile and the primary stats/share content.
+
+appId: com.coderystack.terrae
+---
+
+- launchApp:
+    appId: com.coderystack.terrae
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Report trash"
+    timeout: 15000
+
+- tapOn: "Profile"
+- waitForAnimationToEnd
+
+- assertVisible: "EcoWarrior"
+- assertVisible: "pts"
+- assertVisible: "Reports"
+- assertVisible: "Cleans"
+- assertVisible: "Badges"
+- assertVisible: "Achievements"
+- takeScreenshot: s12_profile_overview
+
+- swipe:
+    direction: UP
+    duration: 500
+
+- waitForAnimationToEnd
+- assertVisible: "Share My Stats"
+- takeScreenshot: s12_profile_share_section

@@ -1,0 +1,35 @@
+# Validates the gallery branch from the source picker and canceling back to Map.
+
+appId: com.coderystack.terrae
+---
+
+- launchApp:
+    appId: com.coderystack.terrae
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Report trash"
+    timeout: 15000
+
+- tapOn: "Report trash"
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Add a Report"
+    timeout: 10000
+- assertVisible: "Choose from Gallery"
+- tapOn: "Choose from Gallery"
+
+# Back out of the system photo picker to the in-app draft state.
+- waitForAnimationToEnd
+- pressKey: Back
+- waitForAnimationToEnd
+
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 15000
+- assertVisible: "Cancel"
+- takeScreenshot: report_gallery_cancel
+
+- tapOn: "Cancel"
+- waitForAnimationToEnd
+- assertVisible: "Report trash"

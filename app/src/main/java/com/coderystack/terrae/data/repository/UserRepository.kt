@@ -19,6 +19,11 @@ class UserRepository @Inject constructor(
     override fun getCurrentUserId(): String = auth.currentUser?.uid ?: ""
 
     override fun getProfile(userId: String): Flow<UserProfile> = callbackFlow {
+        if (userId.isBlank()) {
+            trySend(UserProfile())
+            awaitClose { }
+            return@callbackFlow
+        }
         val ref = firestore.collection("users").document(userId)
         val listener = ref.addSnapshotListener { snapshot, error ->
             if (error != null) return@addSnapshotListener
@@ -34,6 +39,7 @@ class UserRepository @Inject constructor(
     }
 
     override suspend fun addPoints(userId: String, points: Int) {
+        if (userId.isBlank()) return
         val ref = firestore.collection("users").document(userId)
         firestore.runTransaction { transaction ->
             val snapshot = transaction.get(ref)
@@ -47,6 +53,7 @@ class UserRepository @Inject constructor(
     }
 
     override suspend fun checkAndAwardBadges(userId: String) {
+        if (userId.isBlank()) return
         val ref = firestore.collection("users").document(userId)
         val snapshot = ref.get().await()
         val profile = if (snapshot.exists()) {
@@ -62,6 +69,7 @@ class UserRepository @Inject constructor(
     }
 
     override suspend fun incrementReportCount(userId: String) {
+        if (userId.isBlank()) return
         val ref = firestore.collection("users").document(userId)
         firestore.runTransaction { transaction ->
             val snapshot = transaction.get(ref)
@@ -75,6 +83,7 @@ class UserRepository @Inject constructor(
     }
 
     override suspend fun incrementCleanCount(userId: String) {
+        if (userId.isBlank()) return
         val ref = firestore.collection("users").document(userId)
         firestore.runTransaction { transaction ->
             val snapshot = transaction.get(ref)

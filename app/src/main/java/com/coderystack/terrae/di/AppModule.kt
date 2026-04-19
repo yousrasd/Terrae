@@ -1,8 +1,10 @@
 package com.coderystack.terrae.di
 
+import com.coderystack.terrae.data.agent.CleanAgent
 import com.coderystack.terrae.data.agent.ScanAgent
 import com.coderystack.terrae.data.repository.TrashRepository
 import com.coderystack.terrae.data.repository.UserRepository
+import com.coderystack.terrae.domain.agent.ICleanAgent
 import com.coderystack.terrae.domain.agent.IScanAgent
 import com.coderystack.terrae.domain.repository.ITrashRepository
 import com.coderystack.terrae.domain.repository.IUserRepository
@@ -19,6 +21,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class AppModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindCleanAgent(impl: CleanAgent): ICleanAgent
 
     @Binds
     @Singleton

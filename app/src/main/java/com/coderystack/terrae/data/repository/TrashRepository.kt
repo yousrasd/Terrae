@@ -1,6 +1,7 @@
 package com.coderystack.terrae.data.repository
 
 import android.graphics.Bitmap
+import android.util.Log
 import com.coderystack.terrae.data.model.ReportPoints
 import com.coderystack.terrae.data.model.ScanResult
 import com.coderystack.terrae.data.model.Severity
@@ -9,6 +10,7 @@ import com.coderystack.terrae.data.model.TrashReport
 import com.coderystack.terrae.domain.repository.ITrashRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.channels.awaitClose
@@ -24,6 +26,10 @@ class TrashRepository @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val storage: FirebaseStorage
 ) : ITrashRepository {
+
+    companion object {
+        private const val TAG = "TrashRepository"
+    }
 
     private suspend fun ensureSignedIn() {
         if (auth.currentUser == null) {
@@ -87,44 +93,76 @@ class TrashRepository @Inject constructor(
     }
 
     override fun getFeed(): Flow<List<TrashReport>> = callbackFlow {
-        val query = firestore.collection("reports")
-            .orderBy("createdAt", Query.Direction.DESCENDING)
-            .limit(100)
+        var feedListener: ListenerRegistration? = null
 
-        val listener = query.addSnapshotListener { snapshot, error ->
-            if (error != null) {
-                close(error)
-                return@addSnapshotListener
-            }
+        fun attachFeedListener() {
+            if (feedListener != null) return
 
-            val reports = snapshot?.documents?.mapNotNull { doc ->
-                try {
-                    TrashReport(
-                        id = doc.getString("id") ?: "",
-                        userId = doc.getString("userId") ?: "",
-                        lat = doc.getDouble("lat") ?: 0.0,
-                        lng = doc.getDouble("lng") ?: 0.0,
-                        imageUrl = doc.getString("imageUrl") ?: "",
-                        description = doc.getString("description") ?: "",
-                        severity = Severity.valueOf(doc.getString("severity") ?: Severity.LOW.name),
-                        points = (doc.getLong("points") ?: 0L).toInt(),
-                        status = Status.valueOf(doc.getString("status") ?: Status.OPEN.name),
-                        createdAt = doc.getLong("createdAt") ?: 0L
-                    )
-                } catch (e: IllegalArgumentException) {
-                    null
+            val query = firestore.collection("reports")
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(100)
+
+            feedListener = query.addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.w(TAG, "Failed to load reports from Firestore", error)
+                    trySend(emptyList())
+                    return@addSnapshotListener
                 }
-            } ?: emptyList()
 
-            trySend(reports)
+                val reports = snapshot?.documents?.mapNotNull { doc ->
+                    try {
+                        TrashReport(
+                            id = doc.getString("id") ?: doc.id,
+                            userId = doc.getString("userId") ?: "",
+                            lat = doc.getDouble("lat") ?: 0.0,
+                            lng = doc.getDouble("lng") ?: 0.0,
+                            imageUrl = doc.getString("imageUrl") ?: "",
+                            description = doc.getString("description") ?: "",
+                            severity = Severity.valueOf(doc.getString("severity") ?: Severity.LOW.name),
+                            points = (doc.getLong("points") ?: 0L).toInt(),
+                            status = Status.valueOf(doc.getString("status") ?: Status.OPEN.name),
+                            createdAt = doc.getLong("createdAt") ?: 0L,
+                            cleanImageUrl = doc.getString("cleanImageUrl") ?: "",
+                            cleanedByUserId = doc.getString("cleanedByUserId") ?: ""
+                        )
+                    } catch (e: IllegalArgumentException) {
+                        null
+                    }
+                } ?: emptyList()
+
+                trySend(reports)
+            }
         }
 
-        awaitClose { listener.remove() }
+        val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            if (firebaseAuth.currentUser == null) {
+                feedListener?.remove()
+                feedListener = null
+                trySend(emptyList())
+                firebaseAuth.signInAnonymously()
+                    .addOnFailureListener { error ->
+                        Log.w(TAG, "Anonymous sign-in failed while loading reports", error)
+                    }
+            } else {
+                attachFeedListener()
+            }
+        }
+
+        auth.addAuthStateListener(authListener)
+        authListener.onAuthStateChanged(auth)
+
+        awaitClose {
+            feedListener?.remove()
+            auth.removeAuthStateListener(authListener)
+        }
     }
 
-    override suspend fun markCleaned(reportId: String) {
-        firestore.collection("reports").document(reportId)
-            .update("status", Status.CLEANED.name)
-            .await()
+    override suspend fun markCleaned(reportId: String, cleanImageUrl: String, cleanedByUserId: String) {
+        val updates = mutableMapOf<String, Any>(
+            "status" to Status.CLEANED.name
+        )
+        if (cleanImageUrl.isNotEmpty()) updates["cleanImageUrl"] = cleanImageUrl
+        if (cleanedByUserId.isNotEmpty()) updates["cleanedByUserId"] = cleanedByUserId
+        firestore.collection("reports").document(reportId).update(updates).await()
     }
 }

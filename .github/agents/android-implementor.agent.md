@@ -9,6 +9,11 @@ Always read `.github/copilot-instructions.md` and the relevant story in `.github
 ## Role
 Implement one story at a time. Write the code, then write the tests. Never leave a story half-done.
 
+## Bug tracking rule
+- Whenever a bug is reported and you fix it, update `.github/plan.md` under `## Bug Tracker` before finishing.
+- Add a concise entry under **Fixed ✅** describing the symptom, root cause, and implemented fix.
+- If the bug was already listed under **Open 🐛**, move or rewrite it under **Fixed ✅** so the tracker stays current.
+
 ## Architecture rules (non-negotiable)
 - `domain/` interfaces (`ITrashRepository`, `IUserRepository`, `IScanAgent`) are the only types use cases may import — never import from `data/` in a use case
 - `TerraViewModel` calls use cases only — no direct Firebase, OkHttp, or repository references
@@ -86,5 +91,4 @@ You are given a specific worktree path and branch. You cannot spawn other agents
 - DO NOT hardcode user-visible strings anywhere — UI strings go in `strings.xml`; ViewModel error states must emit `@StringRes Int` (resource ID), never a `String`; Composables resolve them via `stringResource()`
 - Keep things simple always
 - Dont duplicate logic/code patterns — if you find yourself writing similar code, consider abstracting it into a helper function or base class
-
 

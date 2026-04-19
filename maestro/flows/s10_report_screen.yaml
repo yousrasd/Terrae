@@ -1,0 +1,35 @@
+# Validates report entry from the source picker and the cancel path back to Map.
+
+appId: com.coderystack.terrae
+---
+
+- launchApp:
+    appId: com.coderystack.terrae
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Report trash"
+    timeout: 15000
+
+- tapOn: "Report trash"
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Add a Report"
+    timeout: 10000
+- assertVisible: "Add a Report"
+- takeScreenshot: s10_report_source_picker
+- tapOn: "Take a Photo"
+
+# Camera intent launches from ReportScreen — back out to the report draft
+- waitForAnimationToEnd
+- pressKey: Back
+- waitForAnimationToEnd
+
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 15000
+- assertVisible: "Cancel"
+- takeScreenshot: s10_report_cancel_state
+- tapOn: "Cancel"
+- waitForAnimationToEnd
+- assertVisible: "Report trash"

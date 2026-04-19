@@ -14,7 +14,9 @@ data class TrashReport(
     val severity: Severity = Severity.LOW,
     val points: Int = 0,
     val status: Status = Status.OPEN,
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    val cleanImageUrl: String = "",
+    val cleanedByUserId: String = ""
 )
 
 data class UserProfile(
@@ -30,6 +32,18 @@ data class ScanResult(
     val description: String,
     val confidence: Float
 )
+
+data class CleanVerificationResult(
+    val isClean: Boolean,
+    val confidence: Float,
+    val reason: String
+)
+
+sealed class CleanValidationException(message: String) : Exception(message) {
+    object OwnReport : CleanValidationException("Cannot clean your own report")
+    object TooFar : CleanValidationException("Must be within 100m of the report")
+    data class NotClean(val reason: String) : CleanValidationException("AI rejected: $reason")
+}
 
 object ReportPoints {
     const val LOW = 5

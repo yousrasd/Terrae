@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -122,6 +123,7 @@ fun FeedScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.White)
+                    .statusBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -226,7 +228,7 @@ fun FeedScreen(
 @Composable
 fun TrashReportCard(report: TrashReport, distanceKm: Double?, onClick: () -> Unit) {
     // Full-width card: large photo + gradient overlay, severity pill, meta row — matches Figma
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
@@ -272,20 +274,13 @@ fun TrashReportCard(report: TrashReport, distanceKm: Double?, onClick: () -> Uni
                 )
             }
         }
-        // Description + meta row below photo
+        // Meta row below photo
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color.White)
                 .padding(16.dp)
         ) {
-            Text(
-                text = report.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF1B4332),
-                fontWeight = FontWeight.Medium
-            )
-            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -296,7 +291,7 @@ fun TrashReportCard(report: TrashReport, distanceKm: Double?, onClick: () -> Uni
                     fontSize = 13.sp,
                     color = Color(0xFF495057)
                 )
-                // Points pill — dark green (matches Figma)
+                // Points pill — dark primary
                 Box(
                     modifier = Modifier
                         .background(TerraPrimary, RoundedCornerShape(50))

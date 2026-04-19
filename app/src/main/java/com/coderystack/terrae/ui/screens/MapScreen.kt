@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,21 +20,33 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Collections
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,7 +91,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 fun MapScreen(
     viewModel: TerraViewModel = hiltViewModel(),
     onNavigateToDetail: (String) -> Unit,
-    onNavigateToReport: () -> Unit
+    onNavigateToReport: (fromGallery: Boolean) -> Unit
 ) {
     val feedState by viewModel.feedState.collectAsStateWithLifecycle()
     val deviceLocation by viewModel.deviceLocation.collectAsStateWithLifecycle()
@@ -87,6 +100,9 @@ fun MapScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scaffoldState = rememberBottomSheetScaffoldState()
+    val scope = rememberCoroutineScope()
+    var showSourceMenu by remember { mutableStateOf(false) }
+    val sourceMenuSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val locationPermissionState = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
 
@@ -156,7 +172,10 @@ fun MapScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
                 cameraPositionState = cameraPositionState,
-                properties = MapProperties(mapStyleOptions = mapStyleOptions),
+                properties = MapProperties(
+                    mapStyleOptions = mapStyleOptions,
+                    isMyLocationEnabled = locationPermissionState.status.isGranted
+                ),
                 uiSettings = MapUiSettings(
                     zoomControlsEnabled = false,
                     myLocationButtonEnabled = false
@@ -189,19 +208,104 @@ fun MapScreen(
             }
         }
 
-        FloatingActionButton(
-            onClick = onNavigateToReport,
+        // Map action FAB stack — keeps the small buttons centered to the main camera FAB
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 24.dp, bottom = 296.dp),
-            shape = CircleShape,
-            containerColor = MaterialTheme.colorScheme.primary
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(
-                imageVector = Icons.Default.CameraAlt,
-                contentDescription = stringResource(R.string.fab_report_trash),
-                tint = Color.White
-            )
+            SmallFloatingActionButton(
+                onClick = {
+                    scope.launch {
+                        cameraPositionState.animate(
+                            CameraUpdateFactory.newCameraPosition(
+                                CameraPosition.fromLatLngZoom(
+                                    cameraPositionState.position.target, cameraPositionState.position.zoom
+                                )
+                            )
+                        )
+                    }
+                },
+                shape = CircleShape,
+                containerColor = Color.White
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Explore,
+                    contentDescription = stringResource(R.string.fab_compass),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+            if (locationPermissionState.status.isGranted) {
+                SmallFloatingActionButton(
+                    onClick = {
+                        val loc = deviceLocation
+                        if (loc != null) {
+                            scope.launch {
+                                cameraPositionState.animate(
+                                    CameraUpdateFactory.newLatLngZoom(loc, 15f)
+                                )
+                            }
+                        }
+                    },
+                    shape = CircleShape,
+                    containerColor = Color.White
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MyLocation,
+                        contentDescription = stringResource(R.string.fab_locate_me),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            FloatingActionButton(
+                onClick = { showSourceMenu = true },
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.primary
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CameraAlt,
+                    contentDescription = stringResource(R.string.fab_report_trash),
+                    tint = Color.White
+                )
+            }
+        }
+
+        if (showSourceMenu) {
+            ModalBottomSheet(
+                onDismissRequest = { showSourceMenu = false },
+                sheetState = sourceMenuSheetState
+            ) {
+                Text(
+                    text = stringResource(R.string.source_menu_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+                HorizontalDivider()
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.source_menu_camera)) },
+                    leadingContent = {
+                        Icon(Icons.Default.CameraAlt, contentDescription = null)
+                    },
+                    modifier = Modifier.clickable {
+                        showSourceMenu = false
+                        onNavigateToReport(false)
+                    }
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.source_menu_gallery)) },
+                    leadingContent = {
+                        Icon(Icons.Default.Collections, contentDescription = null)
+                    },
+                    modifier = Modifier.clickable {
+                        showSourceMenu = false
+                        onNavigateToReport(true)
+                    }
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
     }
 }

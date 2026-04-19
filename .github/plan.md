@@ -18,6 +18,27 @@
 
 ---
 
+## Bug Tracker
+
+### Fixed ✅
+1. **Feed severity color** — Points pill always showed `TerraPrimary` green regardless of severity → fixed to `severity.toFeedColor()`
+2. **Feed missing images** — `Box` outer container caused description to overlay photo → changed to `Column`
+3. **Feed AI text too verbose** — Feed cards showed the Gemini-generated description even though the feed should focus on the photo and quick metadata → removed the description block from `FeedScreen` cards and tightened the remaining metadata spacing
+4. **FAB source picker missing** — Camera launched immediately on tap with no source choice → added `ModalBottomSheet` (Camera / Gallery)
+5. **Redundant gallery button in ReportScreen** — "Choose from Gallery" shown in Idle state after source already chosen at FAB → removed
+6. **No blue dot on map** — `isMyLocationEnabled` was always false → tied to location permission state
+7. **Built-in locate button at wrong inset position** — disabled built-in Maps button, added custom FAB above camera FAB
+8. **Custom locate FAB too large** → replaced with `SmallFloatingActionButton`
+9. **No compass button** → added `SmallFloatingActionButton` with `Explore` icon above locate-me FAB
+10. **Fresh-install reports missing on a new phone** — feed listener attached before anonymous Firebase auth existed, so a new device could see no reports → `TrashRepository.getFeed()` now signs in anonymously first and only attaches the Firestore listener after auth is available
+11. **Clean confirmation crash** — tapping **"I've cleaned it"** launched the clean-photo camera without the permission flow used elsewhere → `DetailScreen` now requests/checks `CAMERA` permission before launching the after-clean capture
+
+### Open 🐛
+1. **Compass is a no-op** — tapping compass does not reset bearing to true north; Google Maps Compose doesn't expose a bearing setter without a full `CameraUpdate`
+2. **Clean feature has no validation** — any user can claim any report as cleaned: no proximity check, no photo proof, no AI verification, no own-report guard → see **S15: Clean Validation** below
+
+---
+
 ## Stories
 
 ### Phase 0 — Foundation *(do first, blocks everything)*
@@ -124,6 +145,7 @@
 ### Phase 4 — Screens *(depends on S6 + S7, all parallel)*
 
 **S8: MapScreen** *(depends on S6, S7)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/ui/screens/MapScreen.kt`
 - Google Maps Compose (`GoogleMap`) with `BottomSheetScaffold` (peekHeight=280dp)
 - Custom map style (light mint/sage JSON)
@@ -132,21 +154,25 @@
 - FAB (camera icon) bottom-right
 
 **S9: FeedScreen** *(depends on S6, S7)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/ui/screens/FeedScreen.kt`
 - `LazyColumn` of `TrashReportCard` (photo, severity badge, description, distance via Haversine)
 - Requests location permission on launch
 
 **S10: ReportScreen** *(depends on S6, S7)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/ui/screens/ReportScreen.kt`
 - `TakePicture` contract with FileProvider URI
 - After capture: calls `submitReport` → shows `ScanResult` → Confirm submits / Cancel discards
 
 **S11: DetailScreen** *(depends on S6, S7)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/ui/screens/DetailScreen.kt`
 - Photo, inline static map snippet, severity badge, description, points, status
 - "I'll Clean This" CTA → `markCleaned`
 
 **S12: ProfileScreen** *(depends on S6, S7)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/ui/screens/ProfileScreen.kt`
 - Points counter, stats row (Reports | Cleans | Badges), badge grid (2-col), Share button
 
@@ -155,6 +181,7 @@
 ### Phase 5 — Navigation & Wiring *(depends on S8–S12)*
 
 **S13: AppNav + MainActivity** *(depends on S8, S9, S10, S11, S12)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/navigation/AppNav.kt`
 - Bottom nav: Map | Feed | Profile
 - Routes: `map`, `feed`, `report`, `detail/{reportId}`, `profile`
@@ -167,6 +194,7 @@
 ### Phase 6 — Verification *(depends on S13)*
 
 **S14: Smoke test**
+**Status: ✅ DONE**
 1. `./gradlew assembleDebug` passes
 2. App launches, anonymous auth completes silently
 3. Map screen loads with markers from Firestore
@@ -206,3 +234,59 @@ Points for cleaning: LOW=10, MEDIUM=25, HIGH=50
 ## API keys (from local.properties)
 - GEMINI_API_KEY → BuildConfig.GEMINI_API_KEY
 - Firebase key is in google-services.json (not in local.properties)
+
+---
+
+### Phase 7 — Clean Validation *(depends on S11, S7b)*
+
+**S15: Clean Validation** *(depends on S11, S7b)*
+**Status: 🔲 TODO**
+
+Replace the one-tap "I'll Clean This" with a 4-gate validation flow.
+
+**Gates (in order):**
+1. Can't clean your own report
+2. Must be within 100m of the report location
+3. Must take an after-photo
+4. Gemini AI must confirm the photo looks clean (confidence ≥ 0.6)
+
+**Phase A — Data & Agent** *(all parallel)*
+- A1. `Models.kt` — add `cleanImageUrl: String = ""` and `cleanedByUserId: String = ""` to `TrashReport`
+- A2. `Models.kt` — add `data class CleanVerificationResult(isClean, confidence, reason)` and `sealed class CleanValidationException` (`OwnReport`, `TooFar`, `NotClean`)
+- A3. New `domain/agent/ICleanAgent.kt` — `suspend fun verify(bitmap): CleanVerificationResult`
+- A4. New `data/agent/CleanAgent.kt` — Gemini OkHttp call (mirror `ScanAgent`); `isClean = true` only if `confidence >= 0.6`
+- A5. `ITrashRepository.markCleaned` — extend to `(reportId, cleanImageUrl, cleanedByUserId)`
+- A6. `TrashRepository.markCleaned` — write new fields to Firestore
+
+**Phase B — Use Case** *(depends on A)*
+- B1. Rewrite `MarkCleanedUseCase.execute(report, cleanerUserId, bitmap, deviceLat, deviceLng)`:
+  - Gate 1: own-report → throw `OwnReport`
+  - Gate 2: Haversine > 100m → throw `TooFar`
+  - Gate 3: `cleanAgent.verify(bitmap)` → throw `NotClean` if rejected
+  - Gate 4: upload photo to `cleanPhotos/{reportId}.jpg` → get URL
+  - Finalize: `trashRepo.markCleaned(…)` + `userRepo.addPoints / incrementCleanCount / checkAndAwardBadges`
+
+**Phase C — ViewModel** *(depends on B)*
+- C1. Add `CleanFlowState` sealed class: `Idle | PhotoRequired | Verifying | Rejected(reason) | Error(messageRes) | Completed(pointsEarned)`
+- C2. Add to `TerraViewModel`:
+  - `requestClean(report)` — synchronous guards using `_deviceLocation`; emit `PhotoRequired` or `Error`
+  - `verifyAndConfirmClean(bitmap, report)` — emit `Verifying` → call use case → `Completed` or `Rejected`/`Error`
+  - `resetCleanFlow()` — emit `Idle`
+
+**Phase D — UI** *(depends on C)*
+- D1. Rework `DetailScreen` "I'll Clean This" section driven by `cleanFlowState`:
+  - `Idle` → existing button, tap calls `requestClean`
+  - `PhotoRequired` → `LaunchedEffect` launches camera (same `TakePicture` + FileProvider pattern as `ReportScreen.kt`) → on result calls `verifyAndConfirmClean`
+  - `Verifying` → spinner + "Verifying with AI…"
+  - `Rejected` → rejection card + "Try Again" button
+  - `Error` → snackbar
+  - `Completed` → snackbar "Cleaned! You earned X points."
+
+**Phase E — DI & Strings** *(parallel with D)*
+- E1. `AppModule.kt` — `@Binds ICleanAgent → CleanAgent`
+- E2. `strings.xml` — add: `clean_verifying`, `clean_rejected`, `error_own_report`, `error_too_far`, `btn_retry_clean`, `clean_success`, `cd_clean_photo`
+
+**Decisions:**
+- Location source: `viewModel.deviceLocation` (already tracked); null → block with "Location unavailable"
+- Photo uploaded to Storage **only after** AI approves (no wasted writes on rejections)
+- `verifyAndConfirmClean` is atomic — no separate confirm tap after AI approval

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="R5GL232072D" tests="1" failures="1" time="7.0">
+    <testcase id="s8_map_screen" name="s8_map_screen" classname="s8_map_screen" time="7.0" status="ERROR">
+      <failure>Unable to launch app com.coderystack.terrae</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

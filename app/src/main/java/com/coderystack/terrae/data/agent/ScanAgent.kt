@@ -33,7 +33,7 @@ class ScanAgent @Inject constructor(
 
     private val apiKey = BuildConfig.GEMINI_API_KEY
     private val endpoint =
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$apiKey"
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey"
 
     override suspend fun scan(bitmap: Bitmap): ScanResult = withContext(Dispatchers.IO) {
         try {
@@ -45,12 +45,20 @@ class ScanAgent @Inject constructor(
                 .build()
 
             val responseBody = client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@withContext FALLBACK
+                if (!response.isSuccessful) {
+                    val body = response.body?.string() ?: ""
+                    android.util.Log.e("ScanAgent", "Gemini HTTP ${response.code}: $body")
+                    return@withContext FALLBACK
+                }
                 response.body?.string() ?: return@withContext FALLBACK
             }
 
-            parseResponse(responseBody)
+            parseResponse(responseBody).also {
+                android.util.Log.d("ScanAgent", "Response body: $responseBody")
+                android.util.Log.d("ScanAgent", "Parsed result: severity=${it.severity} desc=${it.description}")
+            }
         } catch (e: Exception) {
+            android.util.Log.e("ScanAgent", "Gemini call failed", e)
             FALLBACK
         }
     }
@@ -62,7 +70,7 @@ class ScanAgent @Inject constructor(
     }
 
     private fun buildRequestJson(base64Image: String): String =
-        """{"contents":[{"parts":[{"inline_data":{"mime_type":"image/jpeg","data":"$base64Image"}},{"text":"Analyze this image for trash/litter. Respond with JSON only: {\"severity\": \"LOW|MEDIUM|HIGH\", \"description\": \"...\", \"confidence\": 0.0-1.0}. severity LOW = minor litter, MEDIUM = moderate trash pile, HIGH = large illegal dump."}]}]}"""
+        """{"contents":[{"parts":[{"inline_data":{"mime_type":"image/jpeg","data":"$base64Image"}},{"text":"Analyze this image for trash/litter. Respond with JSON only: {\"severity\": \"LOW|MEDIUM|HIGH\", \"description\": \"...\", \"confidence\": 0.0-1.0}. severity LOW = 1-2 pieces of litter or very minor mess, MEDIUM = several items or a noticeable accumulation of trash, HIGH = a significant trash pile, scattered bags, or any hazardous/bulky waste."}]}]}"""
 
     companion object {
         private const val FALLBACK_DESCRIPTION = "Unable to analyze image"
@@ -92,6 +100,7 @@ class ScanAgent @Inject constructor(
 
             ScanResult(severity, description, confidence)
         } catch (e: Exception) {
+            android.util.Log.e("ScanAgent", "parseResponse failed. Body: $responseBody", e)
             FALLBACK
         }
     }

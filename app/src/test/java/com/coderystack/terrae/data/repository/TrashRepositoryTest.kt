@@ -8,6 +8,7 @@ import com.coderystack.terrae.data.model.Severity
 import com.coderystack.terrae.data.model.Status
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
@@ -44,6 +45,7 @@ class TrashRepositoryTest {
     private lateinit var mockUser: FirebaseUser
     private lateinit var mockCollection: CollectionReference
     private lateinit var mockDocRef: DocumentReference
+    private lateinit var mockAuthTask: Task<AuthResult>
 
     @Before
     fun setUp() {
@@ -57,6 +59,10 @@ class TrashRepositoryTest {
             every { uid } returns "test-user-id"
         }
         every { auth.currentUser } returns mockUser
+        every { auth.addAuthStateListener(any()) } returns Unit
+        every { auth.removeAuthStateListener(any()) } returns Unit
+        mockAuthTask = mockk(relaxed = true)
+        every { auth.signInAnonymously() } returns mockAuthTask
 
         mockCollection = mockk()
         mockDocRef = mockk()
@@ -77,13 +83,13 @@ class TrashRepositoryTest {
     fun `markCleaned updates status on correct document path`() = runTest {
         val reportId = "report-abc"
         val mockUpdateTask = mockk<Task<Void?>>()
-        every { mockDocRef.update("status", "CLEANED") } returns mockUpdateTask
+        every { mockDocRef.update(any<Map<String, Any>>()) } returns mockUpdateTask
         coEvery { mockUpdateTask.await() } returns null
 
         repository.markCleaned(reportId)
 
         verify { mockCollection.document(reportId) }
-        verify { mockDocRef.update("status", "CLEANED") }
+        verify { mockDocRef.update(any<Map<String, Any>>()) }
     }
 
     // --- getFeed ---
@@ -112,6 +118,8 @@ class TrashRepositoryTest {
         every { mockDoc.getLong("points") } returns 20L
         every { mockDoc.getString("status") } returns "OPEN"
         every { mockDoc.getLong("createdAt") } returns 1000L
+        every { mockDoc.getString("cleanImageUrl") } returns ""
+        every { mockDoc.getString("cleanedByUserId") } returns ""
 
         repository.getFeed().test {
             // Simulate Firestore delivering a snapshot
@@ -153,6 +161,53 @@ class TrashRepositoryTest {
             listenerSlot.captured.onEvent(mockSnapshot, null)
             val result = awaitItem()
             assertEquals(0, result.size)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `getFeed falls back to Firestore document id when payload id is missing`() = runTest {
+        val mockQuery: Query = mockk()
+        val mockRegistration: ListenerRegistration = mockk(relaxed = true)
+        val listenerSlot = slot<EventListener<QuerySnapshot>>()
+
+        every { mockCollection.orderBy("createdAt", Query.Direction.DESCENDING) } returns mockQuery
+        every { mockQuery.limit(100) } returns mockQuery
+        every { mockQuery.addSnapshotListener(capture(listenerSlot)) } returns mockRegistration
+
+        val mockSnapshot: QuerySnapshot = mockk()
+        val mockDoc: DocumentSnapshot = mockk()
+
+        every { mockSnapshot.documents } returns listOf(mockDoc)
+        every { mockDoc.getString("id") } returns null
+        every { mockDoc.id } returns "report-doc-id"
+        every { mockDoc.getString("userId") } returns "user-1"
+        every { mockDoc.getDouble("lat") } returns 48.8566
+        every { mockDoc.getDouble("lng") } returns 2.3522
+        every { mockDoc.getString("imageUrl") } returns "https://example.com/photo.jpg"
+        every { mockDoc.getString("description") } returns "Trash pile"
+        every { mockDoc.getString("severity") } returns "HIGH"
+        every { mockDoc.getLong("points") } returns 20L
+        every { mockDoc.getString("status") } returns "OPEN"
+        every { mockDoc.getLong("createdAt") } returns 1000L
+        every { mockDoc.getString("cleanImageUrl") } returns ""
+        every { mockDoc.getString("cleanedByUserId") } returns ""
+
+        repository.getFeed().test {
+            listenerSlot.captured.onEvent(mockSnapshot, null)
+
+            assertEquals("report-doc-id", awaitItem().single().id)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `getFeed signs in anonymously before attaching reports on fresh install`() = runTest {
+        every { auth.currentUser } returns null
+
+        repository.getFeed().test {
+            assertEquals(emptyList<com.coderystack.terrae.data.model.TrashReport>(), awaitItem())
+            verify(exactly = 1) { auth.signInAnonymously() }
             cancelAndIgnoreRemainingEvents()
         }
     }

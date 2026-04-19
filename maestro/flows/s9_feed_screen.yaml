@@ -1,29 +1,25 @@
+# Validates navigation to Feed and its primary chrome/empty-state content.
+
 appId: com.coderystack.terrae
 ---
 
 - launchApp:
     appId: com.coderystack.terrae
-    clearState: false
+    clearState: true
 
-- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Report trash"
+    timeout: 15000
 
-# Navigate to Feed tab
 - tapOn: "Feed"
 - waitForAnimationToEnd
 
-# Sticky header: leaf logo + title visible
 - assertVisible: "Terrae"
-
-# Filter icon is visible
 - assertVisible: "Filter reports"
-
-# Empty state (optional — only if no reports exist)
 - assertVisible:
     text: "No reports nearby"
     optional: true
-
 - assertVisible:
     text: "Be the first to spot and report trash in your area!"
     optional: true
-
-- waitForAnimationToEnd
+- takeScreenshot: s9_feed_screen

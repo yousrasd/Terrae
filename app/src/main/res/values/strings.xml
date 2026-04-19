@@ -4,6 +4,9 @@
     <!-- Error messages -->
     <string name="error_mark_cleaned_failed">Failed to mark as cleaned</string>
     <string name="error_unknown">Unknown error</string>
+    <string name="error_own_report">You can\'t clean your own report</string>
+    <string name="error_too_far">You need to be within 100m of the trash</string>
+    <string name="error_location_unavailable">Location unavailable. Enable location and try again.</string>
 
     <!-- FeedScreen -->
     <string name="feed_screen_title">Feed</string>
@@ -24,8 +27,8 @@
     <string name="badge_green_guardian">Green Guardian</string>
 
     <!-- MapScreen -->
-    <string name="fab_report_trash">Report trash</string>
-    <string name="map_screen_title">Map</string>
+    <string name="fab_report_trash">Report trash</string>    <string name="fab_locate_me">Locate me</string>
+    <string name="fab_compass">Compass</string>    <string name="map_screen_title">Map</string>
     <plurals name="reports_nearby">
         <item quantity="one">%d report nearby</item>
         <item quantity="other">%d reports nearby</item>
@@ -38,4 +41,46 @@
     <string name="nav_map">Map</string>
     <string name="nav_feed">Feed</string>
     <string name="nav_profile">Profile</string>
+
+    <!-- ReportScreen -->
+    <string name="report_scanning">Analyzing with AI…</string>
+    <string name="report_ai_analysis">AI Analysis</string>
+    <string name="report_location_lat_lng">%.4f, %.4f</string>
+    <string name="report_location_unknown">Location unavailable</string>
+    <string name="report_no_location">Enable location to submit a report</string>
+    <string name="report_confirm">Confirm &amp; Submit</string>
+    <string name="report_retake">Retake</string>
+    <string name="report_scan_analyze">Analyze with AI</string>
+    <string name="report_cancel">Cancel</string>
+    <string name="report_choose_gallery">Choose from Gallery</string>
+
+    <!-- Source picker bottom sheet -->
+    <string name="source_menu_title">Add a Report</string>
+    <string name="source_menu_camera">Take a Photo</string>
+    <string name="source_menu_gallery">Choose from Gallery</string>
+
+    <!-- DetailScreen -->
+    <string name="cd_back">Back</string>
+    <string name="detail_points_reward">+%d pts reward</string>
+    <string name="detail_anonymous_reporter">Anonymous reporter</string>
+    <string name="detail_ill_clean_this">I\'ll Clean This</string>
+    <string name="clean_prep_title">Clean it first</string>
+    <string name="clean_prep_body">Please clean the area before taking a photo. Come back here when you\'re ready to capture proof.</string>
+    <string name="clean_prep_confirm_cta">I\'ve cleaned it</string>
+    <string name="clean_prep_dismiss_cta">Not yet</string>
+    <string name="clean_verifying">Verifying with AI…</string>
+    <string name="clean_rejected_title">Not Clean Yet</string>
+    <string name="clean_rejected_body">%s</string>
+    <string name="btn_retry_clean">Try Again</string>
+    <string name="clean_success">Cleaned! You earned %d points.</string>
+    <string name="cd_clean_photo">After-clean photo</string>
+
+    <!-- ProfileScreen -->
+    <string name="profile_username">EcoWarrior</string>
+    <string name="profile_pts">pts</string>
+    <string name="profile_reports">Reports</string>
+    <string name="profile_cleans">Cleans</string>
+    <string name="profile_badges">Badges</string>
+    <string name="profile_achievements">Achievements</string>
+    <string name="profile_share">Share My Stats</string>
 </resources>

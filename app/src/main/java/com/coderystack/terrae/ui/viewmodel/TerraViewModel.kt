@@ -5,7 +5,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.coderystack.terrae.R
-import com.coderystack.terrae.data.model.Severity
+import com.coderystack.terrae.data.model.CleanValidationException
 import com.coderystack.terrae.data.model.TrashReport
 import com.coderystack.terrae.data.model.UserProfile
 import com.coderystack.terrae.domain.repository.IUserRepository
@@ -26,6 +26,16 @@ sealed class ScanUiState {
     object Scanning : ScanUiState()
     data class Success(val report: TrashReport) : ScanUiState()
     data class Error(@StringRes val messageRes: Int) : ScanUiState()
+}
+
+sealed class CleanFlowState {
+    object Idle : CleanFlowState()
+    object Preparing : CleanFlowState()
+    object PhotoRequired : CleanFlowState()
+    object Verifying : CleanFlowState()
+    data class Rejected(val reason: String) : CleanFlowState()
+    data class Error(@StringRes val messageRes: Int) : CleanFlowState()
+    data class Completed(val pointsEarned: Int) : CleanFlowState()
 }
 
 @HiltViewModel
@@ -50,6 +60,9 @@ class TerraViewModel @Inject constructor(
     private val _deviceLocation = MutableStateFlow<LatLng?>(null)
     val deviceLocation: StateFlow<LatLng?> = _deviceLocation
 
+    private val _cleanFlowState = MutableStateFlow<CleanFlowState>(CleanFlowState.Idle)
+    val cleanFlowState: StateFlow<CleanFlowState> = _cleanFlowState
+
     private val _errorMessage = MutableStateFlow<Int?>(null)
     @get:StringRes
     val errorMessage: StateFlow<Int?> = _errorMessage
@@ -72,14 +85,46 @@ class TerraViewModel @Inject constructor(
         }
     }
 
-    fun markCleaned(reportId: String, severity: Severity) {
+    fun requestClean(report: TrashReport) {
+        val loc = _deviceLocation.value
+        if (loc == null) {
+            _cleanFlowState.value = CleanFlowState.Error(R.string.error_location_unavailable)
+            return
+        }
+        _cleanFlowState.value = CleanFlowState.Preparing
+    }
+
+    fun confirmReadyToCapture() {
+        if (_cleanFlowState.value is CleanFlowState.Preparing) {
+            _cleanFlowState.value = CleanFlowState.PhotoRequired
+        }
+    }
+
+    fun verifyAndConfirmClean(bitmap: Bitmap, report: TrashReport) {
         viewModelScope.launch {
+            _cleanFlowState.value = CleanFlowState.Verifying
             try {
-                markCleanedUseCase.execute(reportId, severity, userId)
+                val loc = _deviceLocation.value
+                if (loc == null) {
+                    _cleanFlowState.value = CleanFlowState.Error(R.string.error_location_unavailable)
+                    return@launch
+                }
+                val points = markCleanedUseCase.execute(report, userId, bitmap, loc.latitude, loc.longitude)
+                _cleanFlowState.value = CleanFlowState.Completed(points)
+            } catch (e: CleanValidationException) {
+                _cleanFlowState.value = when (e) {
+                    is CleanValidationException.OwnReport -> CleanFlowState.Error(R.string.error_own_report)
+                    is CleanValidationException.TooFar -> CleanFlowState.Error(R.string.error_too_far)
+                    is CleanValidationException.NotClean -> CleanFlowState.Rejected(e.reason)
+                }
             } catch (e: Exception) {
-                _errorMessage.value = R.string.error_mark_cleaned_failed
+                _cleanFlowState.value = CleanFlowState.Error(R.string.error_unknown)
             }
         }
+    }
+
+    fun resetCleanFlow() {
+        _cleanFlowState.value = CleanFlowState.Idle
     }
 
     fun resetScan() {

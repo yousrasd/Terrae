@@ -1,0 +1,34 @@
+# Validates bottom navigation between Map, Feed, and Profile.
+
+appId: com.coderystack.terrae
+---
+
+- stopApp:
+    appId: com.coderystack.terrae
+- launchApp:
+    appId: com.coderystack.terrae
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Report trash"
+    timeout: 20000
+
+- assertVisible: "Report trash"
+
+- tapOn: "Feed"
+- waitForAnimationToEnd
+- assertVisible: "Terrae"
+
+- tapOn: "Profile"
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "EcoWarrior"
+    timeout: 10000
+- assertVisible: "EcoWarrior"
+
+- tapOn: "Map"
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Report trash"
+    timeout: 10000
+- assertVisible: "Report trash"
