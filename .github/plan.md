@@ -112,6 +112,7 @@
 ### Phase 3b — ViewModel *(depends on S7a, S7b, S7c)*
 
 **S7: TerraViewModel** *(depends on S7a, S7b, S7c)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/ui/viewmodel/TerraViewModel.kt`
 - StateFlows: `feedState`, `scanState`, `userState`
 - Calls use cases only — no direct Firebase/OkHttp references
