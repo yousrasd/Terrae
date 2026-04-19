@@ -32,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -126,10 +128,14 @@ fun FeedScreen(
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF1B4332)
                 )
-                IconButton(onClick = { /* filter — future */ }) {
+                val filterCd = stringResource(R.string.cd_filter)
+                IconButton(
+                    onClick = { /* filter — future */ },
+                    modifier = Modifier.semantics { contentDescription = filterCd }
+                ) {
                     Icon(
                         imageVector = Icons.Default.FilterList,
-                        contentDescription = stringResource(R.string.cd_filter),
+                        contentDescription = null,
                         tint = Color(0xFF495057)
                     )
                 }

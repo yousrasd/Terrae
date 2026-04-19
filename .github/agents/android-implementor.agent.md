@@ -49,8 +49,9 @@ You are invoked directly for one story. Follow all steps including QA handoff:
 3. Create the feature branch (see Git branching workflow above)
 4. For any UI screen story, fetch the Figma mockup (file key: `xdwR8HXSV9WR4ymhUjOFvz`) using the Figma tool to get the exact layout, colors, and spacing before writing Compose code
 5. Search existing files to understand what's already been built before creating new files
-6. Implement the production code
-7. Write unit tests immediately after — do not defer testing
+6. **For any UI screen story: fetch the Figma mockup BEFORE writing any code.** Use `get_design_context` with fileKey `xdwR8HXSV9WR4ymhUjOFvz` and the page node to get screenshots + layout. Read the React source files returned (e.g. `screens/MapScreen.tsx`) to extract exact colors, spacing, card shapes, header layout, and component hierarchy. Your Compose code must match the Figma layout — do not invent layouts. This step is mandatory and must happen before step 7.
+7. Implement the production code
+8. Write unit tests immediately after — do not defer testing
 8. Run `./gradlew test` — fix failures before continuing
 9. Run `./gradlew assembleDebug` — fix errors before continuing
 10. Present a structured summary to the user (files changed, test results, build status)
@@ -67,7 +68,7 @@ You are given a specific worktree path and branch. You cannot spawn other agents
 1. Read the story definition from `.github/plan.md` (in the worktree path)
 2. Check `copilot-instructions.md` for relevant constraints
 3. The feature branch already exists — do NOT create it. Work in the given worktree path.
-4. For any UI screen story, fetch the Figma mockup (file key: `xdwR8HXSV9WR4ymhUjOFvz`) for layout reference
+4. **For any UI screen story: fetch the Figma mockup BEFORE writing any code.** Use `get_design_context` with fileKey `xdwR8HXSV9WR4ymhUjOFvz`. Read the React source files returned (e.g. `screens/MapScreen.tsx`) to extract exact colors, spacing, card shapes, header layout, and component hierarchy. Your Compose code must match the Figma layout. This step is mandatory.
 5. Search existing files to understand what's already been built
 6. Implement the production code
 7. Write unit tests immediately after

@@ -1,0 +1,36 @@
+# S8: MapScreen — validates:
+#   1. App launches and the bottom sheet is visible with a "nearby" label
+#   2. FAB with content description "Report trash" is visible and tappable
+#   3. Bottom sheet can be swiped up (expand gesture)
+#   4. Tapping the FAB does not crash the app
+#
+# Pre-req: adb shell pm grant com.coderystack.terrae android.permission.ACCESS_FINE_LOCATION
+
+appId: com.coderystack.terrae
+---
+
+- launchApp:
+    appId: com.coderystack.terrae
+    clearState: false
+
+- waitForAnimationToEnd
+
+# 1. Bottom sheet label — exact text from pluralStringResource with 0 reports
+- assertVisible: "0 reports nearby"
+
+# 2. FAB visible (content description = "Report trash")
+- assertVisible: "Report trash"
+
+# 3. Swipe up to expand bottom sheet
+- swipe:
+    direction: UP
+    duration: 600
+
+- waitForAnimationToEnd
+
+# 4. "nearby" label still visible after expanding
+- assertVisible: "0 reports nearby"
+
+# 5. Tap FAB — must not crash
+- tapOn: "Report trash"
+- waitForAnimationToEnd

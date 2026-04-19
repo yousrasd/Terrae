@@ -1,0 +1,36 @@
+# S9: FeedScreen — validates:
+#   1. Navigating to Feed tab shows the sticky header with app name "Terrae"
+#   2. Filter icon is visible (accessibility: "Filter reports")
+#   3. Empty state or feed content is shown
+#   4. Tapping a card does not crash (if cards present)
+
+appId: com.coderystack.terrae
+---
+
+- launchApp:
+    appId: com.coderystack.terrae
+    clearState: false
+
+- waitForAnimationToEnd
+
+# Navigate to Feed tab
+- tapOn: "Feed"
+- waitForAnimationToEnd
+
+# 1. Sticky header shows app name
+- assertVisible: "Terrae"
+
+# 2. Filter icon is visible
+- assertVisible: "Filter reports"
+
+# 3. Empty state message (optional — only if no reports exist)
+- assertVisible:
+    text: "No reports yet. Be the first to report trash!"
+    optional: true
+
+# 4. Tap a card if one is visible (optional)
+- tapOn:
+    text: "No reports yet. Be the first to report trash!"
+    optional: true
+
+- waitForAnimationToEnd

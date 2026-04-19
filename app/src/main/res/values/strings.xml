@@ -31,4 +31,8 @@
     <string name="map_marker_content_description">Trash report marker</string>
     <string name="report_card_points_badge">+%d pts</string>
     <string name="location_permission_rationale">Location is needed to center the map on your position</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_map">Map</string>
+    <string name="nav_feed">Feed</string>
 </resources>
