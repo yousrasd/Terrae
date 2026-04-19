@@ -94,6 +94,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
 
     // Testing
+    testImplementation("org.json:json:20231013")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
