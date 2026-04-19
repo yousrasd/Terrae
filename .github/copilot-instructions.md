@@ -80,6 +80,7 @@ Hilt for DI: `@HiltAndroidApp` on `TerraApp`, `@AndroidEntryPoint` on `MainActiv
 ## String resources
 - **All user-visible strings in UI layer (Composables) must be defined in `app/src/main/res/values/strings.xml`** and referenced via `stringResource(R.string.key)` — never hardcode text in Composables
 - Data-layer constants that also serve as Firestore identifiers (e.g. badge names) must be defined as Kotlin `const val` in a constants object (e.g. `Badges` in `Models.kt`), not in `strings.xml`
+- **Badge display names**: `Badges.*` constants are Firestore keys (stable, English, never translated). The corresponding display strings are in `strings.xml` as `R.string.badge_first_report`, etc. UI must use `stringResource`, never the raw constant value.
 - Error/fallback messages in the data layer that never reach the UI directly should also be Kotlin constants, not string resources
 
 ## Plan

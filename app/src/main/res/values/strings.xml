@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Terrae</string>
+
+    <!-- Badge display names (for UI only — Firestore keys are in Badges constants) -->
+    <string name="badge_first_report">First Report</string>
+    <string name="badge_first_clean">First Clean</string>
+    <string name="badge_earth_warden">Earth Warden</string>
+    <string name="badge_green_guardian">Green Guardian</string>
 </resources>

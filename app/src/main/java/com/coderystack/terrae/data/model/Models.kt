@@ -43,7 +43,11 @@ object CleanPoints {
     const val HIGH = 50
 }
 
-/** Badge name constants — also used as Firestore identifier values; do not change. */
+/**
+ * Badge identifier constants used as Firestore field values.
+ * These are stable DB keys — do NOT rename or translate.
+ * For display names shown to users, use R.string.badge_* from strings.xml.
+ */
 object Badges {
     const val FIRST_REPORT = "First Report"
     const val FIRST_CLEAN = "First Clean"
