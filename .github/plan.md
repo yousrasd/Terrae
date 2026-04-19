@@ -23,6 +23,7 @@
 ### Phase 0 — Foundation *(do first, blocks everything)*
 
 **S0: Build scaffold**
+**Status: ✅ DONE**
 - Update `settings.gradle.kts` — include `:app`, apply google-services plugin
 - Update root `build.gradle.kts` — classpaths: google-services, kotlin-android
 - Update `gradle/libs.versions.toml` — all versioned deps (Compose BOM, Firebase, Maps Compose, Coroutines, OkHttp, etc.)
@@ -36,6 +37,7 @@
 ### Phase 1 — Models + Interfaces *(depends on S0)*
 
 **S1: Models** *(depends on S0)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/data/model/Models.kt`
 - Data classes: `TrashReport`, `UserProfile`, `ScanResult`
 - `TrashReport`: id, userId, lat, lng, imageUrl, description, severity (LOW/MEDIUM/HIGH), points, status (OPEN/CLEANED), createdAt
@@ -69,12 +71,14 @@
 ### Phase 2 — Manifest & Theme *(depends on S0, parallel with Phase 1)*
 
 **S5: Manifest** *(depends on S0)*
+**Status: ✅ DONE**
 - `app/src/main/AndroidManifest.xml`
 - Permissions: CAMERA, INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION
 - FileProvider for photo URI (authority: `com.terrae.app.fileprovider`)
 - `res/xml/file_paths.xml`
 
 **S6: Theme** *(depends on S0)*
+**Status: ✅ DONE**
 - `app/src/main/java/com/coderystack/terrae/ui/theme/` — `Color.kt`, `Theme.kt`, `Type.kt`
 - Light: background=#F0F7F4, surface=#FFFFFF, primary=#2D6A4F, secondary=#52B788
 - Severity colors: LOW=#52B788, MEDIUM=#F4A261, HIGH=#E63946

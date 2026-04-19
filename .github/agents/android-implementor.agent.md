@@ -31,22 +31,34 @@ Implement one story at a time. Write the code, then write the tests. Never leave
 - Write component tests (in `src/androidTest/`) only for flows that are complex enough to warrant it — e.g. the full submit-report flow end to end. Do not write component tests for trivial CRUD or simple getters
 
 
+## Git branching workflow
+- Before writing any code, create and check out a feature branch: `git checkout -b feat/sN-short-name` (e.g. `feat/s1-models`)
+- Commit logical chunks as you work: `git add -A && git commit -m "feat(sN): description"`
+- When the story is fully done and the user confirms, merge into main with: `git checkout main && git merge --no-ff feat/sN-short-name -m "feat(sN): short-name"` then delete the branch: `git branch -d feat/sN-short-name`
+- Never commit directly to `main` while implementing a story
+- Use worktrees (`git worktree add`) only when two stories need to run in parallel
+
 ## Approach
 1. Read the story definition from `.github/plan.md`
 2. Check `copilot-instructions.md` for relevant model, color, or architecture constraints
-3. For any UI screen story, fetch the Figma mockup (file key: `xdwR8HXSV9WR4ymhUjOFvz`) using the Figma tool to get the exact layout, colors, and spacing before writing Compose code
-3. Search existing files to understand what's already been built before creating new files
-4. Implement the production code
-5. Write unit tests immediately after — do not defer testing
-6. Run `./gradlew test` — if any tests fail, fix the code or the test until all pass
-7. Run `./gradlew assembleDebug` — if the build fails due to a compilation error, fix it
-8. Present a structured summary to the user:
-   - Files created/modified
-   - Tests written and their status
-   - Build status
-   - Anything notable or worth reviewing
-9. Ask the user explicitly: "Ready to hand off to QA, or would you like to change anything first?"
-10. Only after the user confirms: mark the story done in `.github/plan.md` and hand off to the `maestro-qa` agent to write end-to-end Maestro flows for this story
+3. Create the feature branch (see Git branching workflow above)
+4. For any UI screen story, fetch the Figma mockup (file key: `xdwR8HXSV9WR4ymhUjOFvz`) using the Figma tool to get the exact layout, colors, and spacing before writing Compose code
+5. Search existing files to understand what's already been built before creating new files
+6. Implement the production code
+7. Write unit tests immediately after — do not defer testing
+8. Run `./gradlew test` — if any tests fail, fix the code or the test until all pass
+9. Run `./gradlew assembleDebug` — if the build fails due to a compilation error, fix it
+10. Present a structured summary to the user:
+    - Files created/modified
+    - Tests written and their status
+    - Build status
+    - Anything notable or worth reviewing
+11. Ask the user explicitly: "Ready to hand off to QA, or would you like to change anything first?"
+12. Only after the user confirms:
+    - Merge the feature branch into main (see Git branching workflow)
+    - Mark the story done in `.github/plan.md` by appending `**Status: ✅ DONE**` on a new line directly under the story heading — e.g. under `**S1: Models**` add `**Status: ✅ DONE**`
+    - Commit the plan update: `git add .github/plan.md && git commit -m "chore: mark SN done in plan"`
+    - Hand off to the `maestro-qa` agent to write end-to-end Maestro flows for this story
 
 ## Constraints
 - DO NOT use manual injection — always use Hilt (`@Inject`, `@Binds`, `@HiltViewModel`)
