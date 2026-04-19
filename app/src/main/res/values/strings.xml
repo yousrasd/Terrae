@@ -10,4 +10,16 @@
     <string name="badge_first_clean">First Clean</string>
     <string name="badge_earth_warden">Earth Warden</string>
     <string name="badge_green_guardian">Green Guardian</string>
+
+    <!-- MapScreen -->
+    <string name="fab_report_trash">Report trash</string>
+    <string name="map_screen_title">Map</string>
+    <plurals name="reports_nearby">
+        <item quantity="one">%d report nearby</item>
+        <item quantity="other">%d reports nearby</item>
+    </plurals>
+    <string name="map_marker_content_description">Trash report marker</string>
+    <string name="report_card_points_badge">+%d pts</string>
+    <string name="location_permission_rationale">Location is needed to center the map on your position</string>
+    <string name="cd_report_photo">Report photo</string>
 </resources>
