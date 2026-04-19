@@ -5,6 +5,16 @@
     <string name="error_mark_cleaned_failed">Failed to mark as cleaned</string>
     <string name="error_unknown">Unknown error</string>
 
+    <!-- FeedScreen -->
+    <string name="feed_screen_title">Feed</string>
+    <string name="cd_filter">Filter reports</string>
+    <string name="feed_empty">No reports yet. Be the first to report trash!</string>
+    <string name="distance_km">%.1f km away</string>
+    <string name="points_badge">+%d pts</string>
+    <string name="status_cleaned">Cleaned</string>
+    <string name="status_open">Open</string>
+    <string name="cd_report_photo">Report photo</string>
+
     <!-- Badge display names (for UI only — Firestore keys are in Badges constants) -->
     <string name="badge_first_report">First Report</string>
     <string name="badge_first_clean">First Clean</string>
