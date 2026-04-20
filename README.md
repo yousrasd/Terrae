@@ -45,7 +45,10 @@ Detail -> **I'll Clean This** -> prep bottom sheet -> **I've cleaned it** -> aft
 
 ## Screenshots
 
-Screenshots are intentionally omitted for now. The previously available captures no longer matched the current UI, and this environment does not currently have a truthful seeded app state for refreshed content-rich screenshots.
+| Screen | Screenshot |
+| --- | --- |
+| Map with nearby reports | `docs/screenshots/map_current.png` |
+| Feed timeline | `docs/screenshots/feed_current.png` |
 
 ## Architecture
 
