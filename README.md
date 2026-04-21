@@ -201,3 +201,4 @@ maestro test -s 1 maestro/flows/
 - Project plan and bug tracker live in `.github/plan.md`
 - Android implementation guidance lives in `.github/agents/android-implementor.agent.md`
 - Maestro screenshots are stored in `maestro/screenshots/`
+
