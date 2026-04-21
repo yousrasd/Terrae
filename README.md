@@ -49,6 +49,7 @@ Detail -> **I'll Clean This** -> prep bottom sheet -> **I've cleaned it** -> aft
 | --- | --- |
 | Map with nearby reports | `docs/screenshots/map_current.png` |
 | Feed timeline | `docs/screenshots/feed_current.png` |
+| Profile | `docs/screenshots/profile_current.png` |
 
 ## Architecture
 
